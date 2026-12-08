@@ -1,0 +1,69 @@
+ip: scsi
+contract: { aw: 8, dw: 32 }
+base: 0x1001C000
+size: 0x100
+regs:
+  - name: cdb0
+    offset: 0x00
+    desc: SCSI CDB bytes 3:0 (byte0=opcode)
+    fields: [{ name: val, width: 32, sw: rw, hw: r, reset: 0 }]
+  - name: cdb1
+    offset: 0x04
+    desc: SCSI CDB bytes 7:4 (LBA word)
+    fields: [{ name: val, width: 32, sw: rw, hw: r, reset: 0 }]
+  - name: target_lun
+    offset: 0x10
+    desc: Target LUN index
+    fields: [{ name: val, width: 32, sw: rw, hw: r, reset: 0 }]
+  - name: cmd
+    offset: 0x14
+    desc: Command trigger (bit0 exec, bit1 bus reset, bit2 abort)
+    fields: [{ name: val, width: 32, sw: w, hw: na, swmod: true, wrdata: true, reset: 0 }]
+  - name: status
+    offset: 0x18
+    desc: Execution status ({done[31], err[30], asc[19:12], key[11:8], scsi_sts[7:0]})
+    fields: [{ name: val, width: 32, sw: r, hw: w, volatile: true }]
+  - name: xfer_len
+    offset: 0x1C
+    desc: Transfer byte length
+    fields: [{ name: val, width: 32, sw: r, hw: w, volatile: true }]
+  - name: data_in
+    offset: 0x20
+    desc: Host write data word
+    fields: [{ name: val, width: 32, sw: rw, hw: r, reset: 0 }]
+  - name: data_out
+    offset: 0x24
+    desc: Target read / response word
+    fields: [{ name: val, width: 32, sw: r, hw: w, volatile: true }]
+  - name: sense
+    offset: 0x28
+    desc: Latched SCSI sense ({ascq[23:16], asc[15:8], key[7:0]})
+    fields: [{ name: val, width: 32, sw: r, hw: w, volatile: true }]
+  - name: irq_raw
+    offset: 0x30
+    desc: Raw interrupt pending bit 0
+    fields: [{ name: val, width: 32, sw: r, hw: w, volatile: true }]
+  - name: irq_en
+    offset: 0x34
+    desc: Interrupt enable bit 0
+    fields: [{ name: en, bits: "0:0", sw: rw, hw: r, reset: 0 }]
+  - name: irq_sts
+    offset: 0x38
+    desc: Masked interrupt status
+    fields: [{ name: val, width: 32, sw: r, hw: w, volatile: true }]
+  - name: irq_clr
+    offset: 0x3C
+    desc: Interrupt W1C
+    fields: [{ name: val, width: 32, sw: w, hw: na, swmod: true, wrdata: true, reset: 0 }]
+  - name: arch_id
+    offset: 0xF4
+    desc: Architecture identifier
+    fields: [{ name: val, width: 32, sw: r, hw: w, volatile: true }]
+  - name: cap
+    offset: 0xF8
+    desc: Hardware capability mask
+    fields: [{ name: val, width: 32, sw: r, hw: w, volatile: true }]
+  - name: version
+    offset: 0xFC
+    desc: IP version identifier
+    fields: [{ name: val, width: 32, sw: r, hw: w, volatile: true }]

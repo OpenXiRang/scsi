@@ -1,0 +1,56 @@
+name: scsi
+version: 0.1.0
+spec: '0.3'
+kind: ip
+lang: bsv
+identity:
+  slug: scsi-xirang-bsv
+  display_name: SCSI SPC/SBC Host Controller
+  summary: Parameterized SCSI host bus adapter executing SPC/SBC CDB opcodes with SENSE reporting and optional multi-LUN.
+  category: storage
+  subcategories:
+  - scsi
+  ip_family: scsi
+  integration_profile:
+  - apb4-slave
+  maturity: simulated
+contract:
+  version: 1
+  ctrl:
+    shape: flat
+    aw: 8
+    dw: 32
+  irq:
+  - name: irq
+    kind: level
+params:
+  words:
+    type: int
+    default: 64
+    range:
+    - 32
+    - 128
+    desc: Total storage backing words across LUNs
+features:
+  multiLun:
+    type: bool
+    default: false
+    desc: Support 4 LUNs partitioned across backing storage
+test:
+  extra:
+  - words: 64
+    multiLun: true
+  - words: 32
+    multiLun: false
+emit:
+- kind: bsv
+  package: Scsi
+  module: mkScsi
+  config_type: ScsiCfg
+  interface: ScsiIfc
+  ctrl: regs
+- kind: verilog-flat
+  bus: apb4
+deps:
+  hwcore: ^0.1
+  amba: ^0.1
