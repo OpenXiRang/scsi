@@ -4,6 +4,7 @@ import Vector::*;
 import ConfigReg::*;
 import RegIf::*;
 import ScsiRegs::*;
+import ScsiCdb::*;
 
 typedef struct {
   Bool multiLun;
@@ -69,16 +70,15 @@ module mkScsi#(ScsiCfg cfg)(ScsiIfc#(aw, dw, words))
         senseR <= 32'h0000_2505;
         xlenR  <= 0;
       end else begin
-        Bit#(32) base = lun * fromInteger(lunWords);
-        Bit#(32) gIdx = base + lba;
+        Bit#(32) gIdx = scsiGlobalIdx(lun, lba, lunWords);
         Bit#(TLog#(words)) idx = truncate(gIdx);
-        Bool inBounds = (lba < fromInteger(lunWords)) && (gIdx < fromInteger(nWords));
-        case (op)
-          8'h00: begin stsR <= 32'h8000_0000; xlenR <= 0; end
-          8'h03: begin doutR <= senseR; stsR <= 32'h8000_0000; xlenR <= 4; end
-          8'h12: begin doutR <= 32'h5852_5343; stsR <= 32'h8000_0000; xlenR <= 36; end
-          8'h25: begin doutR <= fromInteger(lunWords); stsR <= 32'h8000_0000; xlenR <= 8; end
-          8'h28: begin
+        Bool inBounds = scsiInBounds(lba, gIdx, lunWords, nWords);
+        case (scsiDecodeOp(op))
+          ScsiTur: begin stsR <= 32'h8000_0000; xlenR <= 0; end
+          ScsiSense: begin doutR <= senseR; stsR <= 32'h8000_0000; xlenR <= 4; end
+          ScsiInq: begin doutR <= 32'h5852_5343; stsR <= 32'h8000_0000; xlenR <= 36; end
+          ScsiCap10: begin doutR <= fromInteger(lunWords); stsR <= 32'h8000_0000; xlenR <= 8; end
+          ScsiRead10: begin
             if (inBounds) begin
               doutR <= disk[idx];
               stsR  <= 32'h8000_0000;
@@ -89,7 +89,7 @@ module mkScsi#(ScsiCfg cfg)(ScsiIfc#(aw, dw, words))
               xlenR  <= 0;
             end
           end
-          8'h2A: begin
+          ScsiWrite10: begin
             if (inBounds) begin
               disk[idx] <= r.data_in;
               stsR  <= 32'h8000_0000;
